@@ -2,6 +2,7 @@ package com.banking.banking_transaction_system.service;
 import com.banking.banking_transaction_system.entity.Account;
 import com.banking.banking_transaction_system.entity.Transaction;
 import com.banking.banking_transaction_system.repository.AccountRepository;
+import com.banking.banking_transaction_system.repository.TransactionAuditRepository;
 import com.banking.banking_transaction_system.repository.TransactionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,10 @@ public class TransactionTest {
     private AccountRepository accountRepository;
     @Mock
     private TransactionRepository transactionRepository;
+    @Mock
+    private TransactionAuditRepository transactionAuditRepository;
+    @Mock
+    private FailureService failureService;
     @InjectMocks
     private TransactionService transactionService;
     private Account account;

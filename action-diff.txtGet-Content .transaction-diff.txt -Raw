@@ -1,0 +1,184 @@
+[1mdiff --git a/src/main/java/com/banking/banking_transaction_system/service/TransactionService.java b/src/main/java/com/banking/banking_transaction_system/service/TransactionService.java[m
+[1mindex 7781430..dfcb448 100644[m
+[1m--- a/src/main/java/com/banking/banking_transaction_system/service/TransactionService.java[m
+[1m+++ b/src/main/java/com/banking/banking_transaction_system/service/TransactionService.java[m
+[36m@@ -1,88 +1,120 @@[m
+[31m-package com.banking.banking_transaction_system.service;[m
+ [m
+[32m+[m[32mpackage com.banking.banking_transaction_system.service;[m
+ import com.banking.banking_transaction_system.entity.Account;[m
+ import com.banking.banking_transaction_system.entity.Transaction;[m
+ import com.banking.banking_transaction_system.repository.AccountRepository;[m
+ import com.banking.banking_transaction_system.repository.TransactionRepository;[m
+[32m+[m
+[32m+[m[32mimport org.slf4j.Logger;[m
+[32m+[m[32mimport org.slf4j.LoggerFactory;[m
+ import org.springframework.stereotype.Service;[m
+ import org.springframework.transaction.annotation.Transactional;[m
+ [m
+ import java.math.BigDecimal;[m
+ import java.time.LocalDateTime;[m
+[31m-[m
+[31m-[m
+ @Service[m
+[31m-public class TransactionService {[m
+[32m+[m[32mpublic class TransactionService{[m
+[32m+[m[32m    private static final Logger logger=LoggerFactory.getLogger(TransactionService.class);[m
+     private final AccountRepository accountRepository;[m
+     private final TransactionRepository transactionRepository;[m
+[31m-    public TransactionService(AccountRepository accountRepository, TransactionRepository transactionRepository) {[m
+[32m+[m[32m     public TransactionService(AccountRepository accountRepository,TransactionRepository transactionRepository){[m
+         this.accountRepository = accountRepository;[m
+         this.transactionRepository = transactionRepository;[m
+      }[m
+     @Transactional[m
+[31m-    public Transaction deposit(String transactionId, String accountId, BigDecimal amount){[m
+[31m-        validateAmount(amount);[m
+[31m-        Account account = accountRepository.findByAccountIdForUpdate(accountId).orElseThrow(()->new RuntimeException("Account not exist"));[m
+[31m-        validateAccount(account);[m
+[31m-        account.setBalance(account.getBalance().add(amount));[m
+[31m-        accountRepository.save(account);[m
+[31m-        return saveTransaction(transactionId,"DEPOSIT",amount, null,accountId);[m
+[31m-    }[m
+[31m-    private void validateAmount(BigDecimal amount){[m
+[31m-        if(amount==null || amount.compareTo(BigDecimal.ZERO)<=0){[m
+[31m-            throw new RuntimeException("Amount not valid");[m
+[32m+[m[32m    public Transaction deposit(String transactionId,String accountId,BigDecimal amount){[m
+[32m+[m[32m        long startTime=System.currentTimeMillis();[m
+[32m+[m[32m        logger.info("Deposit initiated |TransactionId:{}| AccountId:{}| Thread:{}",transactionId,accountId,Thread.currentThread().getName());[m
+[32m+[m[32m        try{[m
+[32m+[m[32m            validateTransactionId(transactionId);[m
+[32m+[m[32m            validateAmount(amount);[m
+[32m+[m[32m            Account account = accountRepository.findByAccountIdForUpdate(accountId).orElseThrow(()->new RuntimeException("Account not exist"));[m
+[32m+[m[32m            validateAccount(account);[m
+[32m+[m[32m            account.setBalance(account.getBalance().add(amount));[m
+[32m+[m[32m            accountRepository.save(account);[m
+[32m+[m[32m            Transaction transaction=saveTransaction(transactionId,"DEPOSIT",amount,null,accountId);[m
+[32m+[m[32m            logger.info("Deposit done ,Transaction ID:{}, Account ID:{},Duration:{}ms",transactionId,accountId,System.currentTimeMillis()-startTime);[m
+[32m+[m[32m            return transaction;[m
+[32m+[m[32m        }[m
+[32m+[m[32m         catch(RuntimeException e){[m
+[32m+[m[32m            logger.warn("Deposit failed, Transaction ID:{} ,Account ID:{} ,Error Category:{} ,Reason:{},Duration:{}ms",transactionId,accountId,e.getClass().getSimpleName(),e.getMessage(),System.currentTimeMillis()-startTime);[m
+[32m+[m[32m            throw e;[m
+         }[m
+[31m-[m
+     }[m
+[31m-      private void validateAccount(Account account){[m
+[31m-        if(!"Active".equals(account.getStatus())){[m
+[31m-            throw new RuntimeException("Account is inactive");[m
+[32m+[m[32m    @Transactional[m
+[32m+[m[32m    public Transaction withdraw(String transactionId,String accountId,BigDecimal amount){[m
+[32m+[m[32m        long startTime=System.currentTimeMillis();[m
+[32m+[m[32m        logger.info("Withdrawal initiated,TransactionId:{},AccountId:{},Thread:{}",transactionId,accountId,Thread.currentThread().getName());[m
+[32m+[m[32m        try{[m
+[32m+[m[32m            validateTransactionId(transactionId);[m
+[32m+[m[32m            validateAmount(amount);[m
+[32m+[m[32m            Account account = accountRepository.findByAccountIdForUpdate(accountId).orElseThrow(()->new RuntimeException("Account not exist"));[m
+[32m+[m[32m            validateAccount(account);[m
+[32m+[m[32m            if (account.getBalance().compareTo(amount) <0){[m
+[32m+[m[32m                throw new RuntimeException("Insufficient balance");[m
+[32m+[m[32m            }[m
+[32m+[m[32m            account.setBalance(account.getBalance().subtract(amount));[m
+[32m+[m[32m            accountRepository.save(account);[m
+[32m+[m[32m            Transaction transaction=saveTransaction(transactionId,"WITHDRAWAL",amount,accountId,null);[m
+[32m+[m[32m            logger.info("Withdrawal successful, TransactionId:{},AccountId:{}, Duration:{}ms",transactionId,accountId,System.currentTimeMillis()-startTime);[m
+[32m+[m[32m            return transaction;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        catch(RuntimeException e){[m
+[32m+[m[32m            logger.warn("Withdrawal failed,TransactionId:{} ,AccountId:{},Error Category:{} ,Reason:{} ,Duration:{}ms",transactionId,accountId,e.getClass().getSimpleName(),e.getMessage(),System.currentTimeMillis()-startTime);[m
+[32m+[m[32m            throw e;[m
+         }[m
+[31m-          [m
+     }[m
+     @Transactional[m
+[31m-    public Transaction withdraw(String transactionId,String accountId, BigDecimal amount){[m
+[31m-        validateAmount(amount);[m
+[31m-        Account account=accountRepository.findByAccountIdForUpdate(accountId).orElseThrow(()->new RuntimeException("Account not exist"));[m
+[31m-        validateAccount(account);[m
+[31m-        if(account.getBalance().compareTo(amount)<0){[m
+[31m-            throw new RuntimeException("Insufficient balance");[m
+[32m+[m[32m    public Transaction transfer(String transactionId, String sourceAccountId,String destAccountId,BigDecimal amount){[m
+[32m+[m[32m        long startTime = System.currentTimeMillis();[m
+[32m+[m[32m        logger.info("Transfer initiated,Transaction Id:{} ,Source Account:{} ,Destination Account:{} ,Thread:{}",transactionId,sourceAccountId,destAccountId,Thread.currentThread().getName());[m
+[32m+[m[32m        try{[m
+[32m+[m[32m            validateTransactionId(transactionId);[m
+[32m+[m[32m            validateAmount(amount);[m
+[32m+[m[32m            if (sourceAccountId.equals(destAccountId)) {[m
+[32m+[m[32m                throw new RuntimeException("Source and destination is same");[m
+[32m+[m[32m            }[m
+[32m+[m[32m            String firstAccountId =sourceAccountId.compareTo(destAccountId)< 0?sourceAccountId:destAccountId;[m
+[32m+[m[32m            String secondAccountId =sourceAccountId.compareTo(destAccountId)< 0?destAccountId:sourceAccountId;[m
+[32m+[m[32m            Account firstAccount =accountRepository.findByAccountIdForUpdate(firstAccountId).orElseThrow(()->new RuntimeException("Account not exist"));[m
+[32m+[m[32m            Account secondAccount =accountRepository.findByAccountIdForUpdate(secondAccountId).orElseThrow(()->new RuntimeException("Account not exist"));[m
+[32m+[m[32m            Account sourceAccount =sourceAccountId.equals(firstAccountId)? firstAccount:secondAccount;[m
+[32m+[m[32m            Account destAccount =destAccountId.equals(firstAccountId)? firstAccount:secondAccount;[m
+[32m+[m[32m            validateAccount(sourceAccount);[m
+[32m+[m[32m            validateAccount(destAccount);[m
+[32m+[m[32m            if(sourceAccount.getBalance().compareTo(amount)<0){[m
+[32m+[m[32m                throw new RuntimeException("Insufficient balance");[m
+[32m+[m[32m            }[m
+[32m+[m[32m            sourceAccount.setBalance(sourceAccount.getBalance().subtract(amount));[m
+[32m+[m[32m            destAccount.setBalance(destAccount.getBalance().add(amount));[m
+[32m+[m[32m            accountRepository.save(sourceAccount);[m
+[32m+[m[32m            accountRepository.save(destAccount);[m
+[32m+[m[32m            Transaction transaction =saveTransaction(transactionId,"TRANSFER",amount, sourceAccountId,destAccountId);[m
+[32m+[m[32m            logger.info("Transfer successful,TransactionId:{}, Source Account:{},Destination Account:{}, Duration:{}ms",transactionId,sourceAccountId,destAccountId,System.currentTimeMillis()-startTime);[m
+[32m+[m[32m            return transaction;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        catch(RuntimeException e){[m
+[32m+[m[32m            logger.warn("Transfer failed,TransactionId:{} ,Source Account:{} ,Destination Account:{},Error Category:{},Reason:{},Duration:{}ms",transactionId,sourceAccountId,destAccountId,e.getClass().getSimpleName(),e.getMessage(),System.currentTimeMillis()-startTime);[m
+[32m+[m[32m            throw e;[m
+         }[m
+[31m-        account.setBalance(account.getBalance().subtract(amount));[m
+[31m-        accountRepository.save(account);[m
+[31m-        return saveTransaction(transactionId, "WITHDRAWAL", amount, accountId,null);[m
+     }[m
+[31m-    public Transaction transfer(String transactionId, String sourceAccountId, String destAccountId, BigDecimal amount){[m
+[31m-        validateAmount(amount);[m
+[31m-        if(sourceAccountId.equals(destAccountId)){[m
+[31m-            throw new RuntimeException("Source and destination is same");[m
+[32m+[m[32m     private void validateAmount(BigDecimal amount){[m
+[32m+[m[32m        if (amount==null|| amount.compareTo(BigDecimal.ZERO)<= 0){[m
+[32m+[m[32m            throw new RuntimeException("Amount not valid");[m
+         }[m
+[31m-//        if(firstAccountId.compareTo(destAccountId))[m
+[31m-        String firstAccountId=sourceAccountId.compareTo(destAccountId)<0?sourceAccountId:destAccountId;[m
+[31m-        String secondAccountId=sourceAccountId.compareTo(destAccountId)<0?destAccountId:sourceAccountId;[m
+[31m-        Account firstAccount=accountRepository.findByAccountIdForUpdate(firstAccountId).orElseThrow(()->new RuntimeException("Account not exist"));[m
+[31m-        Account secondAccount=accountRepository.findByAccountIdForUpdate(secondAccountId).orElseThrow(()->new RuntimeException("Account not exist"));[m
+[31m-        Account sourceAccount=sourceAccountId.equals(firstAccountId)?firstAccount:secondAccount;[m
+[31m-        Account destAccount=destAccountId.equals(firstAccountId)?firstAccount:secondAccount;[m
+[31m-        validateAccount(sourceAccount);[m
+[31m-        validateAccount(destAccount);[m
+[31m-        if(sourceAccount.getBalance().compareTo(amount)<0){[m
+[31m-            throw new RuntimeException("Insufficient balance");[m
+[32m+[m[32m    }[m
+[32m+[m[32m    private void validateAccount(Account account){[m
+[32m+[m[32m        if (!"ACTIVE".equals(account.getStatus())){[m
+[32m+[m[32m            throw new RuntimeException("Account is not active");[m
+         }[m
+[31m-        sourceAccount.setBalance(sourceAccount.getBalance().subtract(amount));[m
+[31m-        destAccount.setBalance(destAccount.getBalance().add(amount));[m
+[31m-        accountRepository.save(sourceAccount);[m
+[31m-        accountRepository.save(destAccount);[m
+[31m-        return saveTransaction(transactionId,"TRANSFER",amount,sourceAccountId,destAccountId);[m
+[31m-[m
+[31m-[m
+     }[m
+[31m-     private Transaction saveTransaction(String transactionId, String type, BigDecimal amount, String sourceAccountId, String destAccountId){[m
+[31m-        Transaction transaction=Transaction.builder().transactionId(transactionId).transactionType(type).amount(amount)[m
+[31m-                .sourceAccountId(sourceAccountId).destAccountId(destAccountId).status("SUCCESS").createdAt(LocalDateTime.now())[m
+[31m-                .processedAt(LocalDateTime.now()).build();[m
+[32m+[m[32m    private void validateTransactionId(String transactionId){[m
+[32m+[m[32m        if (transactionRepository.existsByTransactionId(transactionId)){[m
+[32m+[m[32m            throw new RuntimeException("Duplicate transaction id");[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m[32m    private Transaction saveTransaction(String transactionId,String type,BigDecimal amount,String sourceAccountId,String destAccountId){[m
+[32m+[m[32m        Transaction transaction=Transaction.builder().transactionId(transactionId).transactionType(type).amount(amount).sourceAccountId(sourceAccountId).destAccountId(destAccountId).status("SUCCESS").createdAt(LocalDateTime.now()).processedAt(LocalDateTime.now()).build();[m
+         return transactionRepository.save(transaction);[m
+[31m-     }[m
+[31m-[m
+[31m-[m
+[32m+[m[32m    }[m
+ }[m

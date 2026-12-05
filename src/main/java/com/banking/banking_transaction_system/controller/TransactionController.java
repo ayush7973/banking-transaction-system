@@ -5,10 +5,9 @@ import com.banking.banking_transaction_system.dto.TransferRequest;
 import com.banking.banking_transaction_system.dto.WithdrawalRequest;
 import com.banking.banking_transaction_system.entity.Transaction;
 import com.banking.banking_transaction_system.service.TransactionService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/transactions")
@@ -29,6 +28,10 @@ public class TransactionController {
     @PostMapping("/transfer")
     public Transaction transfer(@RequestBody TransferRequest request){
         return transactionService.transfer(request.getTransactionId(),request.getSourceAccountId(),request.getDestAccountId(),request.getAmount());
+    }
+    @GetMapping
+    public List<Transaction> getAllTransactions() {
+        return transactionService.getAllTransactions();
     }
 
 }

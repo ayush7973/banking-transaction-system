@@ -73,7 +73,6 @@ CREATE TABLE transaction_audit (
     error_message VARCHAR(500) NOT NULL,
     failed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
      CONSTRAINT failed_transaction_pkey PRIMARY KEY (id),
-    CONSTRAINT failed_transaction_fkey FOREIGN KEY (transaction_id) REFERENCES transaction(transaction_id) ON DELETE CASCADE,
     CONSTRAINT chk_error_category CHECK (error_category IN ('INSUFFICIENT_BALANCE','ACCOUNT_NOT_FOUND','ACCOUNT_INACTIVE','DUPLICATE_TRANSACTION','INVALID_AMOUNT','INVALID_TRANSACTION','SYSTEM_ERROR')));
 
  CREATE INDEX ind_failed_category ON failed_transaction(error_category);

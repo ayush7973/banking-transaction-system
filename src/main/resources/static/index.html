@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <p class="subtitle">Banking Management System</p>
+
+        <nav>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#customers">Customers</a>
+            <a href="#accounts">Accounts</a>
+            <a href="#deposit">Deposit</a>
+            <a href="#withdraw">Withdraw</a>
+            <a href="#transfer">Transfer</a>
+            <a href="#history">Transactions</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Banking Dashboard</h1>
+                <p>Manage customers, accounts and transactions</p>
+            </div>
+            <span class="status">System Dashboard</span>
+        </header>
+        <div id="messageBox" class="message" style="display: none;"></div>
+
+        <section id="dashboard" class="panel">
+            <h2>Dashboard Overview</h2>
+
+            <div class="dashboard-cards">
+                <div class="card">
+                    <p>Total Customers</p>
+                    <h2 id="customerCount">0</h2>
+                </div>
+
+                <div class="card">
+                    <p>Total Accounts</p>
+                    <h2 id="accountCount">0</h2>
+                </div>
+
+                <div class="card">
+                    <p>Total Transactions</p>
+                    <h2 id="transactionCount">0</h2>
+                </div>
+
+                <div class="card">
+                    <p>Total Bank Balance</p>
+                    <h2 id="totalBalance">₹0.00</h2>
+                </div>
+            </div>
+        </section>
+
+        <section id="customers" class="panel">
+            <h2>Create Customer</h2>
+
+            <form id="customerForm">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Enter email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" placeholder="Enter phone number">
+                </div>
+
+                <button type="submit">Create Customer</button>
+            </form>
+
+            <h3 class="subheading">Customer List</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                    </tr>
+                    </thead>
+                    <tbody id="customerTable">
+                    <tr><td colspan="4">No customers found.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="accounts" class="panel">
+            <h2>Create Account</h2>
+
+            <form id="accountForm">
+                <div class="form-group">
+                    <label for="customerId">Customer ID</label>
+                    <input type="text" id="customerId" placeholder="Enter customer ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="accountType">Account Type</label>
+                    <select id="accountType" required>
+                        <option value="">Select Account Type</option>
+                        <option value="SAVINGS">Savings</option>
+                        <option value="CURRENT">Current</option>
+                    </select>
+                </div>
+
+                <button type="submit">Create Account</button>
+            </form>
+
+            <h3 class="subheading">Account List</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Account ID</th>
+                        <th>Customer ID</th>
+                        <th>Account Type</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="accountTable">
+                    <tr><td colspan="5">No accounts found.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="deposit" class="panel">
+            <h2>Deposit Money</h2>
+            <form id="depositForm">
+                <div class="form-group">
+                    <label for="depositAccountId">Account ID</label>
+                    <input type="text" id="depositAccountId" placeholder="Enter account ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="depositAmount">Amount (₹)</label>
+                    <input type="number" id="depositAmount" min="0.01" step="0.01"
+                           placeholder="Enter amount" required>
+                </div>
+                <button type="submit">Deposit</button>
+            </form>
+        </section>
+
+        <section id="withdraw" class="panel">
+            <h2>Withdraw Money</h2>
+
+            <form id="withdrawForm">
+                <div class="form-group">
+                    <label for="withdrawAccountId">Account ID</label>
+                    <input type="text" id="withdrawAccountId" placeholder="Enter account ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="withdrawAmount">Amount (₹)</label>
+                    <input type="number" id="withdrawAmount" min="0.01" step="0.01"
+                           placeholder="Enter amount" required>
+                </div>
+                <button type="submit">Withdraw</button>
+            </form>
+        </section>
+
+        <section id="transfer" class="panel">
+            <h2>Transfer Money</h2>
+            <form id="transferForm">
+                <div class="form-group">
+                    <label for="sourceAccountId">Source Account ID</label>
+                    <input type="text" id="sourceAccountId"
+                           placeholder="Enter source account ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="destinationAccountId">Destination Account ID</label>
+                    <input type="text" id="destinationAccountId"
+                           placeholder="Enter destination account ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="transferAmount">Amount (₹)</label>
+                    <input type="number" id="transferAmount" min="0.01" step="0.01"
+                           placeholder="Enter amount" required>
+                </div>
+
+                <button type="submit">Transfer Money</button>
+            </form>
+        </section>
+
+        <section id="history" class="panel">
+            <div class="history-header">
+                <h2>Transaction History</h2>
+                <button type="button" id="refreshTransactions">Refresh</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Type</th>
+                        <th>Source Account</th>
+                        <th>Destination Account</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                    </thead>
+                    <tbody id="transactionTable">
+                    <tr><td colspan="7">No transactions found.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="js/script.js"></script>
+</body>
+</html>

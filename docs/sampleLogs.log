@@ -1,0 +1,18 @@
+
+2026-11-30 10:15:20.125 INFO  [pool-1-thread-1] TransactionService - Deposit initiated |TransactionId:TXN1001| AccountId:ACC101| Thread:pool-1-thread-1
+
+2026-11-30 10:15:20.145 INFO  [pool-1-thread-1] TransactionService - Deposit done ,Transaction ID:TXN1001, Account ID:ACC101,Duration:20ms
+
+2026-11-30 10:16:10.210 INFO  [pool-1-thread-2] TransactionService - Withdrawal initiated,TransactionId:TXN1002,AccountId:ACC101,Thread:pool-1-thread-2
+
+2026-11-30 10:16:10.230 INFO  [pool-1-thread-2] TransactionService - Withdrawal successful, TransactionId:TXN1002,AccountId:ACC101, Duration:20ms
+
+2026-11-30 10:17:05.300 INFO  [pool-1-thread-3] TransactionService - Transfer initiated,Transaction Id:TXN1003 ,Source Account:ACC101 ,Destination Account:ACC102 ,Thread:pool-1-thread-3
+
+2026-11-30 10:17:05.325 INFO  [pool-1-thread-3] TransactionService - Transfer successful,TransactionId:TXN1003, Source Account:ACC101,Destination Account:ACC102, Duration:25ms
+
+2026-11-30 10:18:12.410 WARN  [pool-1-thread-4] TransactionService - Withdrawal failed,TransactionId:TXN1004 ,AccountId:ACC101,Error Category:RuntimeException ,Reason:Insufficient balance ,Duration:10ms
+
+2026-11-30 10:19:15.500 WARN  [pool-1-thread-5] TransactionService - Deposit failed, Transaction ID:TXN1005 ,Account ID:ACC999 ,Error Category:RuntimeException ,Reason:Account not exist,Duration:8ms
+
+2026-11-30 10:20:00.600 ERROR [pool-1-thread-4] TransactionService - Could not save failed transaction record for Transaction ID:TXN1004
